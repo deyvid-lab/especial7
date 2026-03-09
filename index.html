@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Día Internacional de la Mujer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Dancing+Script:wght@700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-dancing { font-family: 'Dancing Script', cursive; }
+    
+    /* Fondo gradiente animado */
+    .bg-gradient-animated {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #1a1a2e 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    /* Sobre cerrado */
+    .envelope {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    
+    .envelope:hover {
+      transform: scale(1.05);
+    }
+    
+    .envelope-body {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #e8b4b8 0%, #d4838f 100%);
+      border-radius: 8px;
+      box-shadow: 0 15px 35px rgba(212, 131, 143, 0.4);
+    }
+    
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(145deg, #f0c4c8 0%, #e8a8b0 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 10;
+    }
+    
+    .envelope.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    
+    .envelope-heart {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3rem;
+      z-index: 5;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+    
+    /* Botón */
+    .btn-open {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+      padding: 16px 40px;
+      border-radius: 50px;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(196, 69, 105, 0.5);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-open:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(196, 69, 105, 0.6);
+    }
+    
+    /* Contenido revelado */
+    .revealed-content {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 1s ease;
+      pointer-events: none;
+    }
+    
+    .revealed-content.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    
+    /* Fuegos artificiales */
+    .firework {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      animation: firework-explode 1.5s ease-out forwards;
+    }
+    
+    @keyframes firework-explode {
+      0% {
+        transform: scale(0);
+        opacity: 1;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translate(var(--tx), var(--ty));
+        opacity: 0;
+      }
+    }
+    
+    .firework-trail {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      animation: trail-rise 0.8s ease-out forwards;
+    }
+    
+    @keyframes trail-rise {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-200px);
+        opacity: 0;
+      }
+    }
+    
+    /* Partículas de corazones */
+    .heart-particle {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: heart-float 3s ease-out forwards;
+      pointer-events: none;
+    }
+    
+    @keyframes heart-float {
+      0% {
+        transform: translateY(0) scale(0);
+        opacity: 1;
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-100px) scale(1);
+      }
+      100% {
+        transform: translateY(-200px) scale(0.5);
+        opacity: 0;
+      }
+    }
+    
+    /* Estrellas de fondo */
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    
+    /* Sparkles */
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle, #fff 0%, transparent 70%);
+      border-radius: 50%;
+      animation: sparkle-anim 2s ease-in-out infinite;
+    }
+    
+    @keyframes sparkle-anim {
+      0%, 100% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1); opacity: 1; }
+    }
+    
+    .flower-decoration {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0.6;
+      animation: sway 4s ease-in-out infinite;
+    }
+    
+    @keyframes sway {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+    
+    /* Animaciones adicionales para la sección inicial */
+    .floating-emoji {
+      position: absolute;
+      font-size: 1.8rem;
+      animation: float-up 4s ease-in-out infinite;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255, 107, 157, 0.6));
+    }
+    
+    @keyframes float-up {
+      0% {
+        transform: translateY(0) translateX(0) scale(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+        transform: translateY(0) translateX(0) scale(1);
+      }
+      85% {
+        opacity: 1;
+        transform: translateY(-300px) translateX(0) scale(1);
+      }
+      100% {
+        transform: translateY(-350px) translateX(0) scale(0.3);
+        opacity: 0;
+      }
+    }
+    
+    .pulse-ring {
+      position: absolute;
+      border: 2px solid rgba(255, 107, 157, 0.6);
+      border-radius: 50%;
+      animation: pulse-expand 2.5s ease-out infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes pulse-expand {
+      0% {
+        width: 80px;
+        height: 80px;
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+      100% {
+        width: 350px;
+        height: 350px;
+        opacity: 0;
+        transform: translate(-50%, -50%);
+      }
+    }
+    
+    .glow-effect {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 107, 157, 0.4) 0%, transparent 70%);
+      animation: glow-pulse 3s ease-in-out infinite;
+      pointer-events: none;
+      filter: blur(15px);
+    }
+    
+    @keyframes glow-pulse {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.6;
+        transform: scale(1.2);
+      }
+    }
+    
+    .sparkle-initial {
+      position: absolute;
+      font-size: 1.2rem;
+      animation: sparkle-twinkle 2.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes sparkle-twinkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 p-0 overflow-auto">
+  <div id="app" class="bg-gradient-animated min-h-full w-full flex flex-col items-center justify-center p-8 relative overflow-hidden">
+   <!-- Estrellas de fondo -->
+   <div id="stars-container"></div><!-- Flores decorativas -->
+   <div class="flower-decoration top-10 left-10">
+    🌸
+   </div>
+   <div class="flower-decoration top-20 right-16" style="animation-delay: 0.5s;">
+    🌺
+   </div>
+   <div class="flower-decoration bottom-20 left-16" style="animation-delay: 1s;">
+    🌷
+   </div>
+   <div class="flower-decoration bottom-10 right-10" style="animation-delay: 1.5s;">
+    🌹
+   </div><!-- Contenedor de fuegos artificiales -->
+   <div id="fireworks-container" class="fixed inset-0 pointer-events-none z-50"></div><!-- Efectos de luz en la sección inicial -->
+   <div id="initial-effects-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div><!-- Estado inicial: Sobre cerrado -->
+   <div id="initial-state" class="flex flex-col items-center gap-8 z-10 relative">
+    <h2 id="subtitle-text" class="font-playfair text-pink-200 text-xl tracking-widest uppercase opacity-80">Para ti</h2>
+    <div id="envelope" class="envelope">
+     <div class="envelope-body"></div>
+     <div class="envelope-flap"></div>
+     <div class="envelope-heart">
+      💖
+     </div>
+    </div><button id="open-btn" class="btn-open font-playfair"> ✨ Abrir ✨ </button>
+   </div><!-- Estado revelado -->
+   <div id="revealed-state" class="revealed-content flex flex-col items-center text-center z-10 max-w-2xl">
+    <div class="mb-6">
+     <span class="text-6xl">👑</span>
+    </div>
+    <h1 class="font-dancing text-pink-300 text-3xl mb-4">Feliz Día de la Mujer</h1>
+    <p id="main-phrase-text" class="font-playfair text-white text-2xl md:text-4xl leading-relaxed mb-8 px-4">Cada mujer es una obra maestra de coraje y determinación. Tu fuerza transforma montañas, tu amor sana heridas, y tu presencia ilumina los rincones más oscuros del mundo. Eres capaz de romper límites, de soñar sin miedo y de convertir esos sueños en realidad. Hoy celebramos cada una de tus luchas, cada victoria conquistada, cada lágrima que te hizo más fuerte. Eres infinita, eres invencible, eres pura magia.</p>
+    <div class="flex gap-4 text-4xl mb-8">
+     <span class="animate-bounce" style="animation-delay: 0s;">🌹</span> <span class="animate-bounce" style="animation-delay: 0.2s;">💐</span> <span class="animate-bounce" style="animation-delay: 0.4s;">🌸</span> <span class="animate-bounce" style="animation-delay: 0.6s;">💝</span> <span class="animate-bounce" style="animation-delay: 0.8s;">🌺</span>
+    </div>
+    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-pink-300/30">
+     <p class="font-playfair text-pink-200 text-lg italic">"Una mujer es la más completa de las creaciones. Es el círculo de la vida, el refugio del amor y la guardiana de los sueños."</p>
+    </div>
+    <div class="mt-8 text-pink-300/60 font-playfair text-sm tracking-widest">
+     8 DE MARZO • DÍA INTERNACIONAL DE LA MUJER
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuración por defecto
+    const defaultConfig = {
+      main_phrase: "Tú eres la lluvia que hace crecer el mundo. Tú eres la chispa que enciende revoluciones. Tú eres el corazón que siente profundo. No necesitas permiso para brillar. No necesitas validación para existir. Eres suficiente tal como eres. Tu voz resuena en cada rincón, tu presencia transforma espacios, tu amor sana almas. Hoy no es un día de celebración de lo que hiciste, es un día de celebración de lo que eres. Eres poder. Eres libertad. Eres magia pura.",
+      subtitle: "Para ti",
+      background_color: "#0a0e27",
+      accent_color: "#ff6b6b",
+      text_color: "#ffffff"
+    };
+
+    let config = { ...defaultConfig };
+    let isOpened = false;
+
+    // Crear estrellas de fondo
+    function createStars() {
+      const container = document.getElementById('stars-container');
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(star);
+      }
+    }
+
+    // Crear efectos animados en la sección inicial
+    function createInitialEffects() {
+      const container = document.getElementById('initial-effects-container');
+      const initialState = document.getElementById('initial-state');
+      const envelope = document.getElementById('envelope');
+      
+      if (!envelope) return;
+      
+      const envelopeRect = envelope.getBoundingClientRect();
+      const centerX = envelopeRect.left + envelopeRect.width / 2;
+      const centerY = envelopeRect.top + envelopeRect.height / 2;
+      
+      // Crear anillos de pulso alrededor del sobre
+      for (let ring = 0; ring < 3; ring++) {
+        const pulseRing = document.createElement('div');
+        pulseRing.className = 'pulse-ring';
+        pulseRing.style.left = centerX + 'px';
+        pulseRing.style.top = centerY + 'px';
+        pulseRing.style.animationDelay = (ring * 0.8) + 's';
+        container.appendChild(pulseRing);
+      }
+      
+      // Crear efecto de brillo
+      const glowEffect = document.createElement('div');
+      glowEffect.className = 'glow-effect';
+      glowEffect.style.left = (centerX - 100) + 'px';
+      glowEffect.style.top = (centerY - 100) + 'px';
+      glowEffect.style.width = '200px';
+      glowEffect.style.height = '200px';
+      container.appendChild(glowEffect);
+      
+      // Crear emojis flotantes alrededor
+      const floatingEmojis = ['💖', '✨', '💝', '🌹', '💫', '🌸', '💗'];
+      
+      for (let i = 0; i < 15; i++) {
+        setTimeout(() => {
+          const emoji = document.createElement('div');
+          emoji.className = 'floating-emoji';
+          emoji.textContent = floatingEmojis[Math.floor(Math.random() * floatingEmojis.length)];
+          
+          const angle = (i / 15) * Math.PI * 2;
+          const distance = 120 + Math.random() * 60;
+          const offsetX = Math.cos(angle) * distance;
+          const offsetY = Math.sin(angle) * distance;
+          
+          emoji.style.left = (centerX + offsetX) + 'px';
+          emoji.style.top = (centerY + offsetY) + 'px';
+          emoji.style.animationDelay = (Math.random() * 2) + 's';
+          
+          container.appendChild(emoji);
+          
+          setTimeout(() => emoji.remove(), 6000);
+        }, i * 150);
+      }
+      
+      // Crear destellos
+      for (let s = 0; s < 8; s++) {
+        setTimeout(() => {
+          const sparkle = document.createElement('div');
+          sparkle.className = 'sparkle-initial';
+          sparkle.textContent = '✨';
+          
+          const randomAngle = Math.random() * Math.PI * 2;
+          const randomDistance = 80 + Math.random() * 100;
+          
+          sparkle.style.left = (centerX + Math.cos(randomAngle) * randomDistance) + 'px';
+          sparkle.style.top = (centerY + Math.sin(randomAngle) * randomDistance) + 'px';
+          sparkle.style.animationDelay = (Math.random() * 2) + 's';
+          
+          container.appendChild(sparkle);
+          
+          setTimeout(() => sparkle.remove(), 6000);
+        }, s * 300);
+      }
+    }
+
+    // Crear explosión de fuegos artificiales
+    function createFireworks() {
+      const container = document.getElementById('fireworks-container');
+      const colors = ['#ff6b6b', '#ffa500', '#ffff00', '#ff1493', '#00ffff', '#ff69b4', '#ffd700', '#ff4500', '#ff0000', '#ff8c00'];
+      
+      // Una gran explosión masiva que cubre toda la pantalla
+      for (let explosion = 0; explosion < 6; explosion++) {
+        setTimeout(() => {
+          // Explosiones en puntos estratégicos
+          const positions = [
+            { x: window.innerWidth * 0.25, y: window.innerHeight * 0.2 },
+            { x: window.innerWidth * 0.75, y: window.innerHeight * 0.25 },
+            { x: window.innerWidth * 0.5, y: window.innerHeight * 0.15 },
+            { x: window.innerWidth * 0.15, y: window.innerHeight * 0.4 },
+            { x: window.innerWidth * 0.85, y: window.innerHeight * 0.35 },
+            { x: window.innerWidth * 0.5, y: window.innerHeight * 0.3 }
+          ];
+          
+          const pos = positions[explosion];
+          
+          // Explosión grande con muchas partículas
+          for (let i = 0; i < 80; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'firework';
+            particle.style.left = pos.x + 'px';
+            particle.style.top = pos.y + 'px';
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.width = (5 + Math.random() * 6) + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.boxShadow = `0 0 8px ${particle.style.backgroundColor}`;
+            
+            const angle = (i / 80) * 360 + (Math.random() - 0.5) * 40;
+            const distance = 120 + Math.random() * 200;
+            const tx = Math.cos(angle * Math.PI / 180) * distance;
+            const ty = Math.sin(angle * Math.PI / 180) * distance;
+            
+            particle.style.setProperty('--tx', tx + 'px');
+            particle.style.setProperty('--ty', ty + 'px');
+            particle.style.animationDelay = (Math.random() * 0.1) + 's';
+            
+            container.appendChild(particle);
+            setTimeout(() => particle.remove(), 2800);
+          }
+          
+          // Corazones y emojis celebratorios en la explosión
+          for (let j = 0; j < 15; j++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.textContent = ['💖', '💥', '✨', '🎆', '💫', '⭐'][Math.floor(Math.random() * 6)];
+            heart.style.left = (pos.x - 100 + Math.random() * 200) + 'px';
+            heart.style.top = pos.y + 'px';
+            heart.style.fontSize = (1.5 + Math.random() * 1.5) + 'rem';
+            heart.style.animationDelay = Math.random() * 0.5 + 's';
+            heart.style.filter = 'drop-shadow(0 0 10px rgba(255, 107, 157, 0.8))';
+            
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 3200);
+          }
+        }, explosion * 250);
+      }
+      
+      // Segunda oleada - más explosiones masivas después
+      setTimeout(() => {
+        for (let explosion = 0; explosion < 5; explosion++) {
+          setTimeout(() => {
+            const centerX = Math.random() * window.innerWidth;
+            const centerY = Math.random() * (window.innerHeight * 0.5);
+            
+            // Explosión intensa
+            for (let i = 0; i < 100; i++) {
+              const particle = document.createElement('div');
+              particle.className = 'firework';
+              particle.style.left = centerX + 'px';
+              particle.style.top = centerY + 'px';
+              particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+              particle.style.width = (4 + Math.random() * 5) + 'px';
+              particle.style.height = particle.style.width;
+              particle.style.boxShadow = `0 0 6px ${particle.style.backgroundColor}`;
+              
+              const angle = (i / 100) * 360;
+              const distance = 100 + Math.random() * 180;
+              const tx = Math.cos(angle * Math.PI / 180) * distance;
+              const ty = Math.sin(angle * Math.PI / 180) * distance;
+              
+              particle.style.setProperty('--tx', tx + 'px');
+              particle.style.setProperty('--ty', ty + 'px');
+              particle.style.animationDelay = Math.random() * 0.15 + 's';
+              
+              container.appendChild(particle);
+              setTimeout(() => particle.remove(), 2500);
+            }
+            
+            // Lluvia de flores y emojis
+            for (let f = 0; f < 12; f++) {
+              const emoji = document.createElement('div');
+              emoji.style.position = 'absolute';
+              emoji.style.left = (centerX - 80 + Math.random() * 160) + 'px';
+              emoji.style.top = centerY + 'px';
+              emoji.textContent = ['🌹', '💐', '🎆', '💥', '✨'][Math.floor(Math.random() * 5)];
+              emoji.style.fontSize = (1.5 + Math.random() * 1.5) + 'rem';
+              emoji.style.animation = `heart-float 3.2s ease-out forwards`;
+              emoji.style.animationDelay = Math.random() * 0.4 + 's';
+              emoji.style.filter = 'drop-shadow(0 0 8px rgba(255, 107, 157, 0.7))';
+              
+              container.appendChild(emoji);
+              setTimeout(() => emoji.remove(), 3500);
+            }
+          }, explosion * 300);
+        }
+      }, 1800);
+      
+      // Tercera oleada - explosiones finales espectaculares
+      setTimeout(() => {
+        for (let explosion = 0; explosion < 4; explosion++) {
+          setTimeout(() => {
+            const centerX = Math.random() * window.innerWidth;
+            const centerY = Math.random() * (window.innerHeight * 0.4);
+            
+            for (let i = 0; i < 90; i++) {
+              const particle = document.createElement('div');
+              particle.className = 'firework';
+              particle.style.left = centerX + 'px';
+              particle.style.top = centerY + 'px';
+              particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+              particle.style.width = (6 + Math.random() * 5) + 'px';
+              particle.style.height = particle.style.width;
+              particle.style.boxShadow = `0 0 10px ${particle.style.backgroundColor}`;
+              
+              const angle = (i / 90) * 360;
+              const distance = 110 + Math.random() * 190;
+              const tx = Math.cos(angle * Math.PI / 180) * distance;
+              const ty = Math.sin(angle * Math.PI / 180) * distance;
+              
+              particle.style.setProperty('--tx', tx + 'px');
+              particle.style.setProperty('--ty', ty + 'px');
+              particle.style.animationDelay = Math.random() * 0.2 + 's';
+              
+              container.appendChild(particle);
+              setTimeout(() => particle.remove(), 2800);
+            }
+          }, explosion * 400);
+        }
+      }, 4500);
+    }
+
+    // Abrir el sobre
+    function openEnvelope() {
+      if (isOpened) return;
+      isOpened = true;
+      
+      const envelope = document.getElementById('envelope');
+      const openBtn = document.getElementById('open-btn');
+      const initialState = document.getElementById('initial-state');
+      const revealedState = document.getElementById('revealed-state');
+      const effectsContainer = document.getElementById('initial-effects-container');
+      
+      // Animar apertura del sobre
+      envelope.classList.add('opened');
+      openBtn.style.opacity = '0';
+      openBtn.style.pointerEvents = 'none';
+      
+      // Detener efectos iniciales
+      if (effectsContainer) {
+        effectsContainer.innerHTML = '';
+      }
+      
+      // Esperar a que se abra el sobre
+      setTimeout(() => {
+        // Lanzar fuegos artificiales
+        createFireworks();
+        
+        // Ocultar estado inicial
+        initialState.style.opacity = '0';
+        initialState.style.transform = 'scale(0.8)';
+        initialState.style.transition = 'all 0.5s ease';
+        
+        setTimeout(() => {
+          initialState.style.display = 'none';
+          revealedState.classList.add('show');
+        }, 500);
+      }, 800);
+    }
+
+    // Actualizar UI según config
+    async function onConfigChange(cfg) {
+      config = { ...defaultConfig, ...cfg };
+      
+      const mainPhraseEl = document.getElementById('main-phrase-text');
+      const subtitleEl = document.getElementById('subtitle-text');
+      
+      if (mainPhraseEl) {
+        mainPhraseEl.textContent = config.main_phrase || defaultConfig.main_phrase;
+      }
+      
+      if (subtitleEl) {
+        subtitleEl.textContent = config.subtitle || defaultConfig.subtitle;
+      }
+    }
+
+    // Mapear capacidades
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.background_color || defaultConfig.background_color,
+            set: (value) => {
+              cfg.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => cfg.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              cfg.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (value) => {
+              cfg.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    // Mapear valores del panel de edición
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ["main_phrase", cfg.main_phrase || defaultConfig.main_phrase],
+        ["subtitle", cfg.subtitle || defaultConfig.subtitle]
+      ]);
+    }
+
+    // Inicializar
+    function init() {
+      createStars();
+      createInitialEffects();
+      
+      // Event listeners
+      document.getElementById('open-btn').addEventListener('click', openEnvelope);
+      document.getElementById('envelope').addEventListener('click', openEnvelope);
+      
+      // Inicializar SDK si está disponible
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d97fa2d3559d72e',t:'MTc3MzAzNzI2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
